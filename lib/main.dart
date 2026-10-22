@@ -1,3 +1,8 @@
+import 'dart:async';
+
+import 'package:geolocator/geolocator.dart';
+import 'package:flutter_device_compass/flutter_device_compass.dart';
+
 import 'package:flutter/material.dart';
 import 'package:lais_gps/widgets/compass.dart';
 
@@ -30,6 +35,20 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
+
+  double? latitude;
+  double? longitude;
+  double? altitude;
+  double heading = 0.0;
+
+  String gpsStatus = "Aguardando GPS...";
+  String compassStatus = "Aguardando bússola...";
+
+  StreamSubscription<Position>? gpsSubscription;
+  StreamSubscription<CompassEvent>? compassSubscription;
+
+  Waypoint? navegandoPara;
+
   double latitude = -23.2048746;
   double longitude = -46.1559800;
   double altitude = 760.0;
@@ -69,6 +88,40 @@ class _HomePageState extends State<HomePage> {
     print('Você clicou no botão Add Waypoint');
   }
   
+  Future<void> iniciarGPS() async {
+    try {
+      final servicoAtivo = await Geolocator.isLocationServiceEnabled();
+
+      if (!servicoAtivo) {
+        setState(() {
+          gpsStatus = 'Ative a localização do dispositivo';
+        });
+        return;
+      }
+
+      var permissao = await Geolocator.checkPermission();
+
+      if (permissao == LocationPermission.denied) {
+        permissao = await Geolocator.requestPermission();
+      }
+
+      if (permissao == LocationPermission.denied ||
+          permissao == LocationPermission.deniedForever) {
+            setState(() {
+              gpsStatus = 'Permissão de localização não concedida.';
+            });
+            return;
+          }
+
+          gpsSubscription = 
+            Geolocator.getPositionStream(
+              locationSettings: const LocationSettings(
+                accuracy: LocationAccuracy.high,
+                distanceFilter: 1,
+              ),
+            );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
