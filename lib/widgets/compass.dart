@@ -65,7 +65,7 @@ class CompassPainter extends CustomPainter {
       final degree = entry.key;
       final text = entry.value;
 
-      final angle - degree * pi / 180;
+      final angle = degree * pi / 180;
 
       final textPainter = TextPainter(
         text: TextSpan(
