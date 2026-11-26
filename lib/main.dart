@@ -119,8 +119,87 @@ class _HomePageState extends State<HomePage> {
                 accuracy: LocationAccuracy.high,
                 distanceFilter: 1,
               ),
+            ).listen(
+              (Position position) {
+                if (!mounted) return;
+
+                setState(() {
+                  latitude = position.latitude;
+                  longitude = position.longitude;
+                  altitude = position.altitude;
+                  gpsStatus = 'GPS ativo';
+                });
+              },
+              onError: (Object error) {
+                if (!mounted) return;
+
+                setState(() {
+                  gpsStatus = 'Erro ao obter localização.';
+                });
+
+                debugPrint('Erro GPS: $error');
+              },
             );
+    } catch (e) {
+      if (!mounted) return;
+
+      setState(() {
+        gpsStatus = 'Falha ao iniciar GPS.';
+      });
+
+      debugPrint('Falha GPS: $e');
     }
+  }
+
+  void iniciarBussola() {
+    compassSubscription = FlutterCompass.events?.listen(
+      (CompassEvent event) {
+        if (!mounted) return;
+
+        if (event.heading == null) {
+          setState(() {
+            compassStatus = 'Sensor de bússola indisponível.';
+          });
+          return;
+        }
+
+        setState(() {
+          heading = event.heading!;
+          compassStatus = 'Bússola ativa';
+        });
+      },
+      onError: (Object error) {
+        if (!mounted) return;
+
+        setState(() {
+          compassStatus = 'Erro no sensor de bússola.';
+        });
+
+        debugPrint('Erro bússola: $error');
+      },
+    );
+
+    if (compassSubscription == null) {
+      setState(() {
+        compassStatus = 'Sensor de bússola indisponível.';
+      });
+    }
+  }
+
+  @override
+  void initState() {
+    super.initState();
+
+    iniciarGPS();
+    iniciarBussola();
+  }
+
+  @override
+  void dispose() {
+    gpsSubscription?.cancel();
+    compassSubscription?.cancel();
+
+    super.dispose();
   }
 
   @override
@@ -183,9 +262,12 @@ class _HomePageState extends State<HomePage> {
             padding: const EdgeInsets.all(12),
             child: Column(
               children: [
-                _infoRow('Latitude', '${latitude.toStringAsFixed(6)}°'),
-                _infoRow('Longitude', '${longitude.toStringAsFixed(6)}°'),
-                _infoRow('Altitude', '${altitude.toStringAsFixed(1)}m'),
+                _infoRow('Latitude', '${latitude?.toStringAsFixed(6)}°'),
+                _infoRow('Longitude', '${longitude?.toStringAsFixed(6)}°'),
+                _infoRow(
+                  'Altitude', 
+                  altitude == null ? '--' : '${altitude.toStringAsFixed(1)}m',
+                ),
               ],
             ),
           ),
