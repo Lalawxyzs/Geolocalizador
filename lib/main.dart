@@ -80,10 +80,31 @@ class _HomePageState extends State<HomePage> {
     });
   }
 
-  void adicionarWaypoint() {
-    print('Você clicou no botão Add Waypoint');
-  }
+  Future<void> adicionarWaypoint() async {
 
+    if (latitude == null || longitude == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Aguardando posição GPS para cadastrar waypoints.'),
+        ),
+      );
+      return;
+    }
+
+  final formKey = GlobalKey<FormState>();
+  String nomeNovoWaypoint = '';
+
+  final String? nome = await showDialog<String>(
+    context: context,
+    builder: (dialogContext) {
+      return AlertDialog(
+        title: const Text('Novo Waypoint'),
+
+        content: From,
+      );
+    }
+  );
+  }
   void excluirWaypoint(Waypoint waypoint) {
     print('Você clicou no botão Add Waypoint');
   }
